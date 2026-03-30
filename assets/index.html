@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline';">
+  <title>Markdown Reader</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <div class="sidebar">
+      <div class="sidebar-header">
+        <h3>📁 文件</h3>
+        <button class="folder-btn" id="btn-open-folder">📂 浏览文件夹</button>
+      </div>
+      <div class="file-tree" id="file-tree">
+        <!-- 文件列表将在这里显示 -->
+      </div>
+    </div>
+    
+    <div class="main-content">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <button class="toolbar-btn" id="btn-open">📂 打开</button>
+          <button class="toolbar-btn" id="btn-save">💾 保存</button>
+          <div class="toolbar-separator"></div>
+          <button class="toolbar-btn" id="btn-mode">🔄 编辑模式</button>
+        </div>
+        <div class="editor-toolbar" id="editor-toolbar" style="display: none;">
+          <button class="editor-btn" data-action="bold" title="加粗 (Cmd+B)"><strong>B</strong></button>
+          <button class="editor-btn" data-action="italic" title="斜体 (Cmd+I)"><em>I</em></button>
+          <button class="editor-btn" data-action="strike" title="删除线"><s>S</s></button>
+          <div class="toolbar-separator"></div>
+          <button class="editor-btn" data-action="h1" title="一级标题">H1</button>
+          <button class="editor-btn" data-action="h2" title="二级标题">H2</button>
+          <button class="editor-btn" data-action="h3" title="三级标题">H3</button>
+          <div class="toolbar-separator"></div>
+          <button class="editor-btn" data-action="link" title="链接">🔗</button>
+          <button class="editor-btn" data-action="image" title="图片">🖼️</button>
+          <button class="editor-btn" data-action="code" title="代码">💻</button>
+          <button class="editor-btn" data-action="quote" title="引用">"</button>
+          <button class="editor-btn" data-action="list" title="列表">•</button>
+        </div>
+        <div class="toolbar-right">
+          <button class="toolbar-btn" id="btn-fullscreen">⛶ 全屏编辑</button>
+          <button class="toolbar-btn" id="btn-theme">🌙 主题</button>
+        </div>
+      </div>
+      
+      <div class="content-wrapper">
+        <!-- 预览模式 -->
+        <div id="preview-mode" class="view-mode">
+          <div id="markdown-content" class="markdown-body">
+            <!-- Markdown 内容将在这里渲染 -->
+          </div>
+        </div>
+        
+        <!-- 编辑模式 -->
+        <div id="edit-mode" class="view-mode edit-mode-split" style="display: none;">
+          <div id="editor-container" class="editor-container">
+            <div id="editor" class="editor"></div>
+          </div>
+          <div id="preview-container" class="preview-container">
+            <div id="preview-content" class="markdown-body"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 右键菜单 -->
+  <div id="context-menu" class="context-menu" style="display: none;">
+    <div class="menu-item" data-action="open">打开</div>
+    <div class="menu-item" data-action="rename">重命名</div>
+    <div class="menu-item" data-action="delete">删除</div>
+  </div>
+
+  <!-- 未保存提示 -->
+  <div id="unsaved-dialog" class="dialog-overlay" style="display: none;">
+    <div class="dialog">
+      <div class="dialog-title">未保存的更改</div>
+      <div class="dialog-message">文件有未保存的更改，是否保存？</div>
+      <div class="dialog-buttons">
+        <button class="dialog-btn" id="dialog-save">保存</button>
+        <button class="dialog-btn" id="dialog-discard">不保存</button>
+        <button class="dialog-btn" id="dialog-cancel">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    console.log('=== Markdown Reader Starting ===');
+    console.log('Node Integration:', typeof require !== 'undefined');
+  </script>
+  <script src="../dist/renderer.js"></script>
+</body>
+</html>
