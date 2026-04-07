@@ -407,9 +407,10 @@ async function openFolderDialog(): Promise<void> {
     const result = await ipcRenderer.invoke('open-folder-dialog');
     
     if (!result.canceled && result.filePaths.length > 0) {
-      currentFolderPath = result.filePaths[0];
-      localStorage.setItem('lastFolder', currentFolderPath);
-      await loadFolderFiles(currentFolderPath);
+      const selectedFolderPath = result.filePaths[0];
+      currentFolderPath = selectedFolderPath;
+      localStorage.setItem('lastFolder', selectedFolderPath);
+      await loadFolderFiles(selectedFolderPath);
     }
   } catch (error) {
     console.error('Folder dialog error:', error);
