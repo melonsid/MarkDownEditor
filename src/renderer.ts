@@ -56,15 +56,7 @@ const btnTheme = document.getElementById('btn-theme')!;
 const btnOpenFolder = document.getElementById('btn-open-folder')!;
 const btnMode = document.getElementById('btn-mode')!;
 const btnFullscreen = document.getElementById('btn-fullscreen')!;
-const fullscreenToolbar = document.getElementById('fullscreen-toolbar')!;
-const toolbarIcon = document.querySelector('.fullscreen-toolbar-icon')!;
-const toolbarContent = document.querySelector('.fullscreen-toolbar-content')!;
-const fsBtnOpen = document.getElementById('fs-btn-open')!;
-const fsBtnSave = document.getElementById('fs-btn-save')!;
-const fsBtnMode = document.getElementById('fs-btn-mode')!;
-const fsBtnFullscreen = document.getElementById('fs-btn-fullscreen')!;
-const fsBtnTheme = document.getElementById('fs-btn-theme')!;
-const fsEditorToolbar = document.getElementById('fs-editor-toolbar')!;
+// 移除不存在的全屏工具栏 DOM 元素
 const fileTree = document.getElementById('file-tree')!;
 const contextMenu = document.getElementById('context-menu')! as HTMLElement;
 const editorToolbar = document.getElementById('editor-toolbar')!;
@@ -421,7 +413,7 @@ async function openFolderDialog(): Promise<void> {
 async function loadFolderFiles(folderPath: string): Promise<void> {
   console.log('Loading folder:', folderPath);
   try {
-    const result = await ipcReader.invoke('read-folder', folderPath);
+    const result = await ipcRenderer.invoke('read-folder', folderPath);
     
     if (result.success) {
       fileHistory = [];
@@ -575,12 +567,11 @@ function toggleEditMode(): void {
     editorToolbar.style.display = 'flex';
     
     // 如果有当前文件，初始化编辑器
-    if (currentFilePath && !editorView) {
-      ipcRenderer.invoke('read-file', currentFilePath).then(result => {
-        if (result.success) {
-          initEditor(result.content);
-        }
-      });
+    if (currentFilePath) {
+      if (!editorView) {
+        initEditor(originalContent);
+      }
+      renderMarkdown(editorView ? editorView.state.doc.toString() : originalContent);
     }
   } else {
     previewMode.style.display = 'block';
@@ -589,11 +580,7 @@ function toggleEditMode(): void {
     
     // 如果有当前文件，渲染预览
     if (currentFilePath) {
-      ipcRenderer.invoke('read-file', currentFilePath).then(result => {
-        if (result.success) {
-          renderMarkdown(result.content);
-        }
-      });
+      renderMarkdown(editorView ? editorView.state.doc.toString() : originalContent);
     }
   }
 }
@@ -602,20 +589,11 @@ function toggleEditMode(): void {
 // 全屏编辑
 function toggleFullscreen(): void {
   isFullscreen = !isFullscreen;
+  const sidebar = document.querySelector('.sidebar') as HTMLElement;
+  const toolbar = document.querySelector('.toolbar') as HTMLElement;
   
   if (isFullscreen) {
-    // 显示悬浮工具栏
-    fullscreenToolbar.style.display = 'flex';
-    
-    // 同步编辑模式状态
-    if (isEditMode) {
-      fsEditorToolbar.style.display = 'flex';
-    } else {
-      fsEditorToolbar.style.display = 'none';
-    }
-    
     btnFullscreen.textContent = '⛶ 退出全屏';
-    fsBtnFullscreen.textContent = '⛶ 退出全屏';
     
     // 进入全屏模式
     mainContent.style.position = 'fixed';
@@ -629,14 +607,22 @@ function toggleFullscreen(): void {
     mainContent.style.background = 'var(--bg-color)';
     
     // 隐藏侧边栏
-    const sidebar = document.querySelector('.sidebar')! as HTMLElement;
     sidebar.style.display = 'none';
-  } else {
-    // 隐藏悬浮工具栏
-    fullscreenToolbar.style.display = 'none';
     
+    // 工具栏悬浮在页面上方
+    toolbar.style.position = 'absolute';
+    toolbar.style.top = '0';
+    toolbar.style.left = '0';
+    toolbar.style.right = '0';
+    toolbar.style.zIndex = '5000';
+    toolbar.style.boxShadow = '0 2px 10px rgba(0,0,0,0.1)';
+    toolbar.style.backgroundColor = 'var(--toolbar-bg)';
+    
+    // 为内容区添加顶部内边距，避免被悬浮的工具栏遮挡
+    contentWrapper.style.paddingTop = '48px';
+    contentWrapper.style.height = '100%';
+  } else {
     btnFullscreen.textContent = '⛶ 全屏编辑';
-    fsBtnFullscreen.textContent = '⛶ 全屏编辑';
     
     // 退出全屏模式
     mainContent.style.position = '';
@@ -650,8 +636,19 @@ function toggleFullscreen(): void {
     mainContent.style.background = '';
     
     // 恢复侧边栏
-    const sidebar = document.querySelector('.sidebar')! as HTMLElement;
     sidebar.style.display = '';
+    
+    // 恢复工具栏
+    toolbar.style.position = '';
+    toolbar.style.top = '';
+    toolbar.style.left = '';
+    toolbar.style.right = '';
+    toolbar.style.zIndex = '';
+    toolbar.style.boxShadow = '';
+    toolbar.style.backgroundColor = '';
+    
+    contentWrapper.style.paddingTop = '';
+    contentWrapper.style.height = '';
   }
 }
 
@@ -947,30 +944,6 @@ function showWelcome(): void {
   `;
   
   renderMarkdown(welcomeContent);
-
-// 悬浮工具栏按钮事件
-fsBtnOpen.addEventListener('click', openFileDialog);
-fsBtnSave.addEventListener('click', () => {
-  if (currentFilePath) {
-    saveFile(currentFilePath);
-  }
-});
-fsBtnMode.addEventListener('click', toggleEditMode);
-fsBtnFullscreen.addEventListener('click', toggleFullscreen);
-fsBtnTheme.addEventListener('click', toggleTheme);
-
-// 悬浮工具栏编辑器工具栏按钮事件
-fsEditorToolbar.addEventListener('click', (e) => {
-  const target = e.target as HTMLElement;
-  const btn = target.closest('.editor-btn') as HTMLElement;
-  
-  if (btn) {
-    const action = btn.dataset.action;
-    if (action) {
-      executeEditorAction(action);
-    }
-  }
-});
 }
 
 // 初始化
